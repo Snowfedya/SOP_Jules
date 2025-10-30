@@ -1,0 +1,158 @@
+type Customer {
+    id: ID!
+    firstName: String!
+    lastName: String!
+    email: String!
+    phone: String
+    birthDate: String
+    reservations: [Reservation]
+    orders: [Order]
+}
+
+type Reservation {
+    id: ID!
+    reservationNumber: String!
+    customer: Customer!
+    tableNumber: Int!
+    guestCount: Int!
+    reservationDate: String!
+    duration: Int!
+    status: String!
+}
+
+type MenuItem {
+    id: ID!
+    name: String!
+    description: String
+    category: String!
+    price: Float!
+    available: Boolean!
+}
+
+type Order {
+    id: ID!
+    orderNumber: String!
+    customer: Customer!
+    reservation: Reservation
+    items: [OrderItem]!
+    totalAmount: Float!
+    status: String!
+    orderDate: String!
+}
+
+type OrderItem {
+    menuItem: MenuItem!
+    quantity: Int!
+    price: Float!
+}
+
+type CustomerPage {
+    content: [Customer]
+    page: Int
+    size: Int
+    totalElements: Int
+    totalPages: Int
+}
+
+type ReservationPage {
+    content: [Reservation]
+    page: Int
+    size: Int
+    totalElements: Int
+    totalPages: Int
+}
+
+type MenuItemPage {
+    content: [MenuItem]
+    page: Int
+    size: Int
+    totalElements: Int
+    totalPages: Int
+}
+
+type OrderPage {
+    content: [Order]
+    page: Int
+    size: Int
+    totalElements: Int
+    totalPages: Int
+}
+
+type Query {
+    # Клиенты
+    customers(email: String, phone: String, page: Int = 0, size: Int = 10): CustomerPage
+    customerById(id: ID!): Customer
+
+    # Бронирования
+    reservations(customerId: ID, date: String, status: String, page: Int = 0, size: Int = 10): ReservationPage
+    reservationById(id: ID!): Reservation
+    availableTables(date: String!, guestCount: Int!): [Int]
+
+    # Меню
+    menu(category: String, available: Boolean, page: Int = 0, size: Int = 10): MenuItemPage
+    menuItemById(id: ID!): MenuItem
+    menuCategories: [String]
+
+    # Заказы
+    orders(customerId: ID, status: String, date: String, page: Int = 0, size: Int = 10): OrderPage
+    orderById(id: ID!): Order
+}
+
+type Mutation {
+    # Клиенты
+    createCustomer(input: CustomerInput!): Customer
+    updateCustomer(id: ID!, input: UpdateCustomerInput!): Customer
+    deleteCustomer(id: ID!): ID
+
+    # Бронирования
+    createReservation(input: ReservationInput!): Reservation
+    updateReservation(id: ID!, input: UpdateReservationInput!): Reservation
+    cancelReservation(id: ID!): ID
+
+    # Заказы
+    createOrder(input: OrderInput!): Order
+    updateOrderStatus(id: ID!, status: String!): Order
+    addOrderItem(orderId: ID!, item: OrderItemInput!): Order
+}
+
+input CustomerInput {
+    firstName: String!
+    lastName: String!
+    email: String!
+    phone: String
+    birthDate: String
+}
+
+input UpdateCustomerInput {
+    firstName: String
+    lastName: String
+    email: String
+    phone: String
+    birthDate: String
+}
+
+input ReservationInput {
+    customerId: ID!
+    tableNumber: Int!
+    guestCount: Int!
+    reservationDate: String!
+    duration: Int!
+}
+
+input UpdateReservationInput {
+    tableNumber: Int
+    guestCount: Int
+    reservationDate: String
+    duration: Int
+}
+
+input OrderInput {
+    customerId: ID!
+    reservationId: ID
+    items: [OrderItemInput]!
+}
+
+input OrderItemInput {
+    menuItemId: ID!
+    quantity: Int!
+}
